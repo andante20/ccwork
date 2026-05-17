@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes App — Architecture</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg:         #f5f5f7;
+      --card:       #ffffff;
+      --text:       #1d1d1f;
+      --muted:      #6e6e73;
+      --border:     #d2d2d7;
+      --primary:    #4f46e5;
+      --header-bg:  #ffffff;
+      --shadow:     rgba(0,0,0,0.07);
+    }
+    [data-theme="dark"] {
+      --bg:         #111118;
+      --card:       #1c1c26;
+      --text:       #e8e8f0;
+      --muted:      #8888a8;
+      --border:     #2c2c3e;
+      --primary:    #818cf8;
+      --header-bg:  #16161f;
+      --shadow:     rgba(0,0,0,0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 6px var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-title { font-size: 1.1rem; font-weight: 700; }
+    .header-meta  { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .theme-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .theme-btn:hover { border-color: var(--primary); }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 2px;
+      padding: 0 28px;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 11px 18px;
+      margin-bottom: -1px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover  { color: var(--text); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* ── Panels ── */
+    .tab-panel        { display: none; padding: 32px 28px; }
+    .tab-panel.active { display: block; }
+
+    .diagram-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 28px 24px;
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+    .diagram-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .diagram-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .diagram-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      margin-right: 10px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px; height: 10px;
+      border-radius: 3px;
+    }
+
+    /* ── Zoom bar ── */
+    .zoom-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 14px;
+      justify-content: flex-end;
+    }
+    .zoom-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s, color 0.15s, transform 0.1s;
+      user-select: none;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .zoom-btn:hover  { border-color: var(--primary); color: var(--primary); }
+    .zoom-btn:active { transform: scale(0.9); }
+    .zoom-pct {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 42px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .zoom-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    /* ── Diagram wrapper ── */
+    .diagram-wrap {
+      overflow: auto;
+      width: 100%;
+      border-radius: 8px;
+    }
+    .mermaid { display: inline-block; }
+    .mermaid svg { display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="header-title">📝 Notes App — Architecture</div>
+    <div class="header-meta" id="genDate"></div>
+  </div>
+  <button class="theme-btn" id="themeBtn">🌙 다크 모드</button>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="tab1">컴포넌트 계층</button>
+  <button class="tab-btn"        data-tab="tab2">상태 흐름</button>
+  <button class="tab-btn"        data-tab="tab3">데이터 플로우</button>
+</nav>
+
+<!-- ── Tab 1: Component Hierarchy ── -->
+<div id="tab1" class="tab-panel active">
+  <div class="diagram-card">
+    <p class="diagram-label">Diagram 1</p>
+    <p class="diagram-title">컴포넌트 계층</p>
+    <p class="diagram-desc">
+      부모→자식 합성 관계와 핵심 props/callbacks.
+      점선은 App이 ReactNode 슬롯으로 전달하는 경로를 나타냅니다.<br>
+      <span class="legend"><span class="legend-dot" style="background:#4f46e5"></span>useNotes() 소비</span>
+      <span class="legend"><span class="legend-dot" style="background:#0891b2"></span>Context Provider</span>
+      <span class="legend"><span class="legend-dot" style="background:#6b7280"></span>순수 표현형</span>
+    </p>
+    <div class="zoom-bar" data-for="d1">
+      <button class="zoom-btn" data-action="out"  data-id="d1">−</button>
+      <span   class="zoom-pct"                    data-id="d1">100%</span>
+      <button class="zoom-btn" data-action="in"   data-id="d1">+</button>
+      <div class="zoom-sep"></div>
+      <button class="zoom-btn" data-action="reset" data-id="d1" title="초기화">↺</button>
+    </div>
+    <div class="diagram-wrap">
+      <div class="mermaid" id="d1">
+graph TD
+    App["App\nstate: selectedNoteId · isCreating"]
+    NP["NotesProvider\nstate: notes · loading · error\nexposes: createNote · updateNote · deleteNote"]:::ctx
+    Layout["Layout\n순수 표현형 슬롯 컨테이너\nprops: onNewNote · sidebar · main"]:::pure
+    NoteList["NoteList\nuseNotes 소비\nprops: selectedNoteId · onSelect"]:::smart
+    NoteItem["NoteItem\n순수 표현형\nprops: note · isSelected · onSelect · onDelete"]:::pure
+    NoteEditor["NoteEditor\nuseNotes 소비\nprops: selectedNoteId · isCreating · onDone"]:::smart
+
+    App -->|"children"| NP
+    NP -->|"onNewNote"| Layout
+    App -. "sidebar slot" .-> NoteList
+    App -. "main slot" .-> NoteEditor
+    NoteList -->|"note · isSelected\nonSelect · onDelete"| NoteItem
+
+    classDef smart fill:#4f46e5,stroke:#4338ca,color:#fff
+    classDef ctx   fill:#0891b2,stroke:#0e7490,color:#fff
+    classDef pure  fill:#6b7280,stroke:#4b5563,color:#fff
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Tab 2: State Flow ── -->
+<div id="tab2" class="tab-panel">
+  <div class="diagram-card">
+    <p class="diagram-label">Diagram 2</p>
+    <p class="diagram-title">상태 흐름</p>
+    <p class="diagram-desc">
+      사용자 제스처 → 핸들러 → Context 메서드 → 상태 변이 → UI 리렌더.
+      저장 클릭은 신규/수정 여부에 따라 두 가지 경로로 분기됩니다.
+    </p>
+    <div class="zoom-bar" data-for="d2">
+      <button class="zoom-btn" data-action="out"   data-id="d2">−</button>
+      <span   class="zoom-pct"                     data-id="d2">100%</span>
+      <button class="zoom-btn" data-action="in"    data-id="d2">+</button>
+      <div class="zoom-sep"></div>
+      <button class="zoom-btn" data-action="reset"  data-id="d2" title="초기화">↺</button>
+    </div>
+    <div class="diagram-wrap">
+      <div class="mermaid" id="d2">
+flowchart LR
+    subgraph GU["사용자 제스처"]
+        U1["새 노트 클릭"]
+        U2["NoteItem 클릭"]
+        U3["폼 입력"]
+        U4["저장 클릭"]
+        U5["삭제 클릭"]
+        U6["취소 클릭"]
+    end
+
+    subgraph GH["핸들러"]
+        H1["handleNewNote()"]
+        H2["handleSelectNote(id)"]
+        H3["setTitle / setContent"]
+        H4["handleSave()"]
+        H5["deleteNote(id)"]
+        H6["onDone()"]
+    end
+
+    subgraph GC["Context 메서드"]
+        C1["createNote()"]
+        C2["updateNote()"]
+        C3["deleteNote()"]
+    end
+
+    subgraph GS["상태 변이"]
+        S1["isCreating=true\nselectedNoteId=null"]
+        S2["selectedNoteId=id\nisCreating=false"]
+        S3["title · content\n로컬 상태"]
+        S4["notes=[...prev, new]"]
+        S5["notes=prev.map(updated)"]
+        S6["notes=prev.filter(...)"]
+        S7["isCreating=false"]
+    end
+
+    subgraph GR["UI 결과"]
+        R1["NoteEditor 빈 폼"]
+        R2["NoteEditor useEffect\n폼 동기화"]
+        R3["NoteEditor 입력값 반영"]
+        R4["NoteList 노트 추가"]
+        R5["NoteList 노트 갱신"]
+        R6["NoteList 노트 제거"]
+        R7["NoteEditor 초기 화면"]
+    end
+
+    U1 --> H1 --> S1 --> R1
+    U2 --> H2 --> S2 --> R2
+    U3 --> H3 --> S3 --> R3
+    U4 --> H4 -->|신규| C1 --> S4 --> R4
+    U4 --> H4 -->|수정| C2 --> S5 --> R5
+    U5 --> H5 --> C3 --> S6 --> R6
+    U6 --> H6 --> S7 --> R7
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Tab 3: Data Flow ── -->
+<div id="tab3" class="tab-panel">
+  <div class="diagram-card">
+    <p class="diagram-label">Diagram 3</p>
+    <p class="diagram-title">데이터 플로우</p>
+    <p class="diagram-desc">
+      백엔드(JSON Server)부터 렌더된 UI까지의 수직 데이터 경로.
+      엣지에 HTTP 메서드와 API 함수명을 표기합니다.
+    </p>
+    <div class="zoom-bar" data-for="d3">
+      <button class="zoom-btn" data-action="out"   data-id="d3">−</button>
+      <span   class="zoom-pct"                     data-id="d3">100%</span>
+      <button class="zoom-btn" data-action="in"    data-id="d3">+</button>
+      <div class="zoom-sep"></div>
+      <button class="zoom-btn" data-action="reset"  data-id="d3" title="초기화">↺</button>
+    </div>
+    <div class="diagram-wrap">
+      <div class="mermaid" id="d3">
+flowchart TD
+    subgraph BE["백엔드 — JSON Server · localhost:3001"]
+        DB[("notes 컬렉션")]
+    end
+
+    subgraph API["API 레이어 — src/api/notes.ts"]
+        A1["fetchNotes()"]
+        A2["createNote()\n타임스탬프 createdAt·updatedAt 추가"]
+        A3["updateNote()\nupdatedAt 갱신"]
+        A4["deleteNote()"]
+    end
+
+    subgraph CTX["NotesContext — src/context/NotesContext.tsx"]
+        NP["NotesProvider\nnotes · loading · error"]
+        CM1["createNote(title, content)"]
+        CM2["updateNote(id, updates)"]
+        CM3["deleteNote(id)"]
+    end
+
+    subgraph COMP["컴포넌트"]
+        NL["NoteList\n읽기: notes · loading · error\n호출: deleteNote"]
+        NE["NoteEditor\n읽기: notes.find(selectedNoteId)\n호출: createNote · updateNote"]
+    end
+
+    DB -->|"GET /notes → Note[]"| A1
+    A1 -->|"setNotes(data)"| NP
+
+    CM1 -->|"POST /notes"| A2 --> DB
+    A2 -.->|"setNotes([...prev, new])"| NP
+
+    CM2 -->|"PATCH /notes/:id"| A3 --> DB
+    A3 -.->|"setNotes(prev.map(...))"| NP
+
+    CM3 -->|"DELETE /notes/:id"| A4 --> DB
+    A4 -.->|"setNotes(prev.filter(...))"| NP
+
+    NP -->|"useNotes()"| NL
+    NP -->|"useNotes()"| NE
+
+    NL -->|"삭제 트리거"| CM3
+    NE -->|"생성 트리거"| CM1
+    NE -->|"수정 트리거"| CM2
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── 생성 시각 ──
+  document.getElementById('genDate').textContent =
+    '생성: ' + new Date().toLocaleString('ko-KR');
+
+  // ── 상수 ──
+  const BASE_MIN_WIDTH = 720;  // 기본 최소 너비 (900px에서 20% 축소)
+  const DEFAULT_ZOOM   = 1.0;
+  const ZOOM_STEP      = 0.1;
+  const ZOOM_MIN       = 0.3;
+  const ZOOM_MAX       = 2.0;
+
+  // ── 상태 ──
+  const diagramSources = {};
+  const naturalDims    = {}; // { w, h } — viewBox 기반 자연 크기
+  const zoomState      = {}; // 다이어그램별 현재 줌
+
+  // 원본 소스 보관
+  document.querySelectorAll('.mermaid').forEach(el => {
+    diagramSources[el.id] = el.textContent.trim();
+    zoomState[el.id]      = DEFAULT_ZOOM;
+  });
+
+  // ── 줌 적용 ──
+  function applyZoom(id, zoom) {
+    zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoom));
+    zoom = Math.round(zoom * 10) / 10; // 소수점 1자리 정렬
+    zoomState[id] = zoom;
+
+    const dims = naturalDims[id];
+    if (!dims) return;
+
+    const svgEl = document.querySelector(`#${id} svg`);
+    if (svgEl) {
+      svgEl.style.width  = (dims.w * zoom) + 'px';
+      svgEl.style.height = (dims.h * zoom) + 'px';
+    }
+
+    // 퍼센트 라벨 갱신
+    const label = document.querySelector(`.zoom-pct[data-id="${id}"]`);
+    if (label) label.textContent = Math.round(zoom * 100) + '%';
+  }
+
+  // ── 렌더링 ──
+  let isDark = false;
+
+  async function renderAll(theme) {
+    mermaid.initialize({
+      startOnLoad: false,
+      theme,
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false },
+      graph:     { useMaxWidth: false },
+    });
+
+    for (const [id, src] of Object.entries(diagramSources)) {
+      const el = document.getElementById(id);
+      el.removeAttribute('data-processed');
+      el.textContent = src;
+
+      try {
+        const uid = id + '-' + Date.now();
+        const { svg } = await mermaid.render(uid, src);
+        el.innerHTML = svg;
+
+        const svgEl = el.querySelector('svg');
+        if (!svgEl) continue;
+
+        // viewBox에서 자연 크기 추출
+        const vb = svgEl.getAttribute('viewBox');
+        if (vb) {
+          const parts = vb.trim().split(/\s+/).map(Number);
+          const vbW = parts[2];
+          const vbH = parts[3];
+          // 최소 너비 기준으로 비율 유지
+          const baseW = Math.max(vbW, BASE_MIN_WIDTH);
+          const baseH = vbH * (baseW / vbW);
+          naturalDims[id] = { w: baseW, h: baseH };
+        } else {
+          // viewBox 없을 때 fallback: getBoundingClientRect (scale 1 가정)
+          const rect = svgEl.getBoundingClientRect();
+          naturalDims[id] = {
+            w: Math.max(rect.width  || BASE_MIN_WIDTH, BASE_MIN_WIDTH),
+            h: rect.height || 400,
+          };
+        }
+
+        // 스타일 초기화 후 줌 적용
+        svgEl.removeAttribute('width');
+        svgEl.removeAttribute('height');
+        svgEl.style.display = 'block';
+        applyZoom(id, zoomState[id]);
+
+      } catch (err) {
+        console.error('Mermaid render error for', id, err);
+        el.innerHTML =
+          '<p style="color:red;font-size:0.8rem;padding:20px">다이어그램 렌더 오류: ' +
+          err.message + '</p>';
+      }
+    }
+  }
+
+  // ── 줌 버튼 이벤트 ──
+  document.querySelectorAll('.zoom-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id     = btn.dataset.id;
+      const action = btn.dataset.action;
+      const cur    = zoomState[id] || DEFAULT_ZOOM;
+
+      if      (action === 'in')    applyZoom(id, cur + ZOOM_STEP);
+      else if (action === 'out')   applyZoom(id, cur - ZOOM_STEP);
+      else if (action === 'reset') applyZoom(id, DEFAULT_ZOOM);
+    });
+  });
+
+  // ── 테마 토글 ──
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    isDark = !isDark;
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : '');
+    document.getElementById('themeBtn').textContent = isDark ? '☀️ 라이트 모드' : '🌙 다크 모드';
+    renderAll(isDark ? 'dark' : 'default');
+  });
+
+  // ── 탭 전환 ──
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ── 초기 렌더 ──
+  renderAll('default');
+</script>
+</body>
+</html>

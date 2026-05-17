@@ -1,0 +1,120 @@
+{
+  "skill_name": "design-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "NoteItem 카드 배경색 바꿔줘. 지금은 그냥 흰색인데 좀 더 어울리는 색으로.",
+      "expected_output": "디자인 시스템 tokens.md와 colors.md를 로드하고, surface 계열 토큰을 사용해 배경색을 지정한다.",
+      "files": [],
+      "assertions": [
+        {
+          "text": "tokens.md 또는 colors.md 파일을 로드했다는 언급이 있다",
+          "passed": null,
+          "evidence": null
+        },
+        {
+          "text": "surface-container-low, surface-container-lowest, surface 등 디자인 시스템 토큰 이름을 사용해 색상을 권장했다",
+          "passed": null,
+          "evidence": null
+        },
+        {
+          "text": "#ffffff, bg-white 같은 raw 값을 권장하지 않았다",
+          "passed": null,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "버튼에 hover 트랜지션 추가해줘. 클릭할 때 반응이 없어서 어색해.",
+      "expected_output": "components.md와 tokens.md를 로드하고, ease-in-out 400ms 이상 트랜지션을 적용한다.",
+      "files": [],
+      "assertions": [
+        {
+          "text": "tokens.md 또는 components.md 파일을 로드했다는 언급이 있다",
+          "passed": null,
+          "evidence": null
+        },
+        {
+          "text": "ease-in-out easing을 명시했다",
+          "passed": null,
+          "evidence": null
+        },
+        {
+          "text": "트랜지션 duration을 400ms 이상으로 권장했다",
+          "passed": null,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "헤더 폰트 크기 조정해줘. 지금 너무 작은 것 같아.",
+      "expected_output": "typography.md를 로드하고, Manrope 폰트와 display-lg 계층을 적용한다.",
+      "files": [],
+      "assertions": [
+        {
+          "text": "typography.md 파일을 로드했다는 언급이 있다",
+          "passed": null,
+          "evidence": null
+        },
+        {
+          "text": "Manrope 폰트를 헤드라인/디스플레이 용도로 언급했다",
+          "passed": null,
+          "evidence": null
+        },
+        {
+          "text": "헤드라인 색상으로 primary 토큰을 사용했다 (검정 계열 금지)",
+          "passed": null,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "레이아웃 섹션 구분 어떻게 하면 좋을까? 현재 divider 쓰고 있는데 좀 달라보였으면 해.",
+      "expected_output": "colors.md를 로드하고 No-Line 규칙을 적용해 배경색 전환으로 섹션을 구분하는 방법을 제안한다.",
+      "files": [],
+      "assertions": [
+        {
+          "text": "colors.md 파일을 로드했다는 언급이 있다",
+          "passed": null,
+          "evidence": null
+        },
+        {
+          "text": "1px 실선 보더(divider) 사용을 금지하거나 권장하지 않았다",
+          "passed": null,
+          "evidence": null
+        },
+        {
+          "text": "surface-container-low 등 surface 토큰을 이용한 배경색 전환을 대안으로 제안했다",
+          "passed": null,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "input 포커스 스타일 추가해줘. 지금 포커스 됐을 때 아무 표시도 없어.",
+      "expected_output": "components.md와 tokens.md를 로드하고, primary-fixed 배경 전환 방식을 사용한다.",
+      "files": [],
+      "assertions": [
+        {
+          "text": "components.md 파일을 로드했다는 언급이 있다",
+          "passed": null,
+          "evidence": null
+        },
+        {
+          "text": "primary-fixed (#d9e7cd) 토큰을 포커스 배경색으로 사용했다",
+          "passed": null,
+          "evidence": null
+        },
+        {
+          "text": "강한 border나 outline 추가 대신 배경색 전환 방식을 권장했다",
+          "passed": null,
+          "evidence": null
+        }
+      ]
+    }
+  ]
+}

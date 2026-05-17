@@ -44,12 +44,12 @@ App                          ← selectedNoteId, isCreating 로컬 상태 관리
 
 ### 데이터 흐름
 
-| 동작 | 흐름 |
-|------|------|
-| 목록 조회 | `NotesProvider` 마운트 → `fetchNotes()` → `notes` 상태 → `NoteList` 렌더링 |
+| 동작      | 흐름                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
+| 목록 조회 | `NotesProvider` 마운트 → `fetchNotes()` → `notes` 상태 → `NoteList` 렌더링         |
 | 노트 생성 | `createNote(title, content)` → `api.createNote()` → `setNotes([...prev, newNote])` |
-| 노트 수정 | `updateNote(id, updates)` → `api.updateNote()` → `setNotes(prev.map(...))` |
-| 노트 삭제 | `deleteNote(id)` → `api.deleteNote()` → `setNotes(prev.filter(...))` |
+| 노트 수정 | `updateNote(id, updates)` → `api.updateNote()` → `setNotes(prev.map(...))`         |
+| 노트 삭제 | `deleteNote(id)` → `api.deleteNote()` → `setNotes(prev.filter(...))`               |
 
 ### API 레이어
 
@@ -61,7 +61,26 @@ App                          ← selectedNoteId, isCreating 로컬 상태 관리
 
 ### 스타일 규칙
 
+스타일·색상·폰트·레이아웃·컴포넌트 작업 시 **`design-system` 스킬을 호출**한다.
+
 Tailwind CSS 커스텀 테마 토큰은 `src/index.css`에 정의. 원시 Tailwind 색상 클래스(`bg-gray-100`) 대신 항상 테마 토큰(`bg-background`, `bg-card`, `text-foreground`, `text-muted`, `border-border`, `bg-destructive`) 사용.
+
+### 디자인 시스템 (The Breathable Interface)
+
+> 상세 스펙: `docs/design-system/` 참고
+
+스타일 작업별 파일:
+
+- 색상·표면 → `colors.md` / 타이포그래피 → `typography.md`
+- 그림자·레이어 → `elevation.md` / 컴포넌트 → `components.md`
+- 토큰 전체 조회 → `tokens.md` / 규칙 검증 → `rules.md`
+
+**항상 적용 (파일 읽기 없이):**
+
+- 1px 실선 보더 금지 — 섹션은 배경색 전환으로만 구분
+- `#000000` 금지 — on-surface는 `#191c18`
+- radius 0 금지 — 최소 `md` (0.75rem)
+- 트랜지션 `ease-in-out` 400ms 이상
 
 ## 구현 패턴
 
@@ -88,13 +107,13 @@ Tailwind CSS 커스텀 테마 토큰은 `src/index.css`에 정의. 원시 Tailwi
 
 ### 네이밍 패턴
 
-| 대상 | 패턴 | 예시 |
-|------|------|------|
-| 이벤트 핸들러 함수 | `handle{Action}` | `handleSave`, `handleNewNote` |
-| 이벤트 콜백 props | `on{Action}` | `onSelect`, `onDelete`, `onDone` |
-| Context 메서드 | `{verb}Note` | `createNote`, `updateNote`, `deleteNote` |
-| API 함수 | `{verb}Note` | `createNote`, `updateNote`, `deleteNote` |
-| boolean 상태 | `is` 접두사 권장 | `isCreating`, `isSelected` |
+| 대상               | 패턴             | 예시                                     |
+| ------------------ | ---------------- | ---------------------------------------- |
+| 이벤트 핸들러 함수 | `handle{Action}` | `handleSave`, `handleNewNote`            |
+| 이벤트 콜백 props  | `on{Action}`     | `onSelect`, `onDelete`, `onDone`         |
+| Context 메서드     | `{verb}Note`     | `createNote`, `updateNote`, `deleteNote` |
+| API 함수           | `{verb}Note`     | `createNote`, `updateNote`, `deleteNote` |
+| boolean 상태       | `is` 접두사 권장 | `isCreating`, `isSelected`               |
 
 ## 일관성 없는 패턴 (주의)
 
@@ -103,6 +122,35 @@ Tailwind CSS 커스텀 테마 토큰은 `src/index.css`에 정의. 원시 Tailwi
 1. **boolean 상태 명명 불일치:** `isCreating`, `isSelected`는 `is` 접두사를 쓰지만 `loading`, `saving`은 그렇지 않음 — 새 boolean state 추가 시 `is` 접두사로 통일 권장
 2. **export 방식 불일치:** 모든 컴포넌트는 named export이나 `App.tsx`만 `export default` 사용
 3. **inline style 사용:** `Layout.tsx`에서 `fontFamily`와 `height: calc(100vh - 65px)`를 inline style로 작성 — Tailwind 토큰 원칙의 예외
+
+## 커밋 컨벤션
+
+Conventional Commits 형식을 강제합니다. `git commit` 시 pre-commit(lint-staged)과 commit-msg(commitlint) 훅이 자동 실행됩니다.
+
+### 형식
+
+```
+<type>: <제목>
+
+<본문 첫째 줄>
+<본문 둘째 줄>
+```
+
+- **제목 필수** — 비어있으면 커밋 차단
+- **본문 최소 2줄 필수** — 미충족 시 커밋 차단
+- **대소문자 검사 없음** — 한국어 제목 사용 가능
+
+### 허용 type
+
+| type       | 용도                       |
+| ---------- | -------------------------- |
+| `feat`     | 새 기능                    |
+| `fix`      | 버그 수정                  |
+| `docs`     | 문서 변경                  |
+| `style`    | 포맷/공백 (코드 변경 없음) |
+| `refactor` | 리팩토링                   |
+| `test`     | 테스트 추가/수정           |
+| `chore`    | 빌드/설정 변경             |
 
 ## 테스트
 

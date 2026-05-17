@@ -1,5 +1,20 @@
 {
   "enabledPlugins": {
     "skill-creator@claude-plugins-official": true
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$d = [Console]::In.ReadToEnd() | ConvertFrom-Json; $f = $d.tool_input.file_path; if ($f -match \"\\\\.(css|tsx?|jsx)$\") { node scripts/check-design-system.js $f; exit $LASTEXITCODE }",
+            "shell": "powershell",
+            "statusMessage": "디자인 시스템 검사 중..."
+          }
+        ]
+      }
+    ]
   }
 }
